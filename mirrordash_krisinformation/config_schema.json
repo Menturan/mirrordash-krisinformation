@@ -76,7 +76,8 @@
       "type": "integer",
       "default": 300,
       "title": "Update interval",
-      "description": "Time to wait between data refreshes (recommended 300 seconds).",
+      "description": "Time between data refreshes.",
+      "help": "300 seconds (5 minutes) is recommended.",
       "unit": "s"
     }
   },

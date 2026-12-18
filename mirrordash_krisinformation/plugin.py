@@ -48,6 +48,7 @@ class KrisinformationModule:
         self.county = config.get("county", "")
         self.max_items = config.get("max_items", 3)
         self.show_preamble = config.get("show_preamble", True)
+        self.hide_when_empty = config.get("hide_when_empty", False)
 
     async def render(self) -> str:
         params = {"format": "json", "language": self.language}
@@ -55,9 +56,13 @@ class KrisinformationModule:
             params["counties"] = self.county
         # On a failure, data is the last good answer (also after a restart); one younger than interval is reused
         data, error = await self.fetch_json(URL, params=params)
+        alerts = parse(data, self.max_items, date.today(), self.translate)
+        # Nothing to show and nothing wrong: render nothing, and the card takes no space (a failed fetch still shows)
+        if self.hide_when_empty and data is not None and not alerts:
+            return ""
         return self.render_template(
             "widget.html",
-            alerts=parse(data, self.max_items, date.today(), self.translate),
+            alerts=alerts,
             show_preamble=self.show_preamble,
             error=self.translate("error_fetching", "Error loading crisis alerts") if data is None else None,
         )

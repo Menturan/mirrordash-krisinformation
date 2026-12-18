@@ -72,6 +72,12 @@
       "title": "Show preamble",
       "description": "Show a short summary description for each alert."
     },
+    "hide_when_empty": {
+      "type": "boolean",
+      "default": false,
+      "title": "Hide when no alerts",
+      "description": "Show the card only while there is an active alert."
+    },
     "interval": {
       "type": "integer",
       "default": 300,

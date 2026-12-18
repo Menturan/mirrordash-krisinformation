@@ -68,3 +68,24 @@ def test_preferred_width_is_declared_in_rem():
     schema = json.loads((Path(mirrordash_krisinformation.__file__).parent / "config_schema.json").read_text())
     assert schema["preferred_width"] == "24rem"
     assert "width_percent" not in schema["properties"]
+
+
+def test_hide_when_empty_renders_nothing_without_alerts():
+    m = module(([], None), hide_when_empty=True)
+    assert asyncio.run(m.render()) == ""
+    m.render_template.assert_not_called()
+
+
+def test_hide_when_empty_still_shows_alerts_and_errors():
+    m = module((API_DATA, None), hide_when_empty=True)
+    assert asyncio.run(m.render()) == "<div>Mock Render</div>"
+    assert len(m.render_template.call_args.kwargs["alerts"]) == 3
+
+    m = module((None, "offline"), hide_when_empty=True)
+    assert asyncio.run(m.render()) == "<div>Mock Render</div>"
+    assert m.render_template.call_args.kwargs["error"] == "Error loading crisis alerts"
+
+
+def test_empty_card_is_shown_by_default():
+    m = module(([], None))
+    assert asyncio.run(m.render()) == "<div>Mock Render</div>"

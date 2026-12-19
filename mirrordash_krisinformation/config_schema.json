@@ -72,6 +72,22 @@
       "title": "Show preamble",
       "description": "Show a short summary description for each alert."
     },
+    "align": {
+      "type": "string",
+      "default": "left",
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ],
+      "enum_titles": [
+        "Left",
+        "Center",
+        "Right"
+      ],
+      "title": "Text alignment",
+      "description": "Which side the heading and alerts line up with."
+    },
     "hide_when_empty": {
       "type": "boolean",
       "default": false,

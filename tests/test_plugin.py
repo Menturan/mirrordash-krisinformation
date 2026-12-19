@@ -70,6 +70,13 @@ def test_preferred_width_is_declared_in_rem():
     assert "width_percent" not in schema["properties"]
 
 
+def test_text_alignment_is_left_unless_set_to_center_or_right():
+    for config, shown in [({}, "left"), ({"align": "center"}, "center"), ({"align": "right"}, "right"), ({"align": "bogus"}, "left")]:
+        m = module((API_DATA, None), **config)
+        asyncio.run(m.render())
+        assert m.render_template.call_args.kwargs["align"] == shown
+
+
 def test_hide_when_empty_renders_nothing_without_alerts():
     m = module(([], None), hide_when_empty=True)
     assert asyncio.run(m.render()) == ""

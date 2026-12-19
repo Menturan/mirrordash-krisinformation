@@ -8,6 +8,7 @@ This module retrieves active crisis announcements and alerts directly from the o
 
 - **County Filtering**: Filter announcements by standard Swedish counties (Län) via the built-in dropdown setting.
 - **Hide when quiet**: the *Hide when no alerts* setting makes the card disappear (taking no space) while there are no active alerts; a failed fetch still shows its error.
+- **Hide old alerts**: *Hide after (days)* drops an alert a number of days after its last update (0, the default, never does). Pinned alerts always stay.
 - **Current messages only**: shows what Krisinformation itself still lists as current; today's messages show their time, older ones how many days ago.
 
 ## Installation

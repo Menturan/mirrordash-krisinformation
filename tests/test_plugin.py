@@ -1,8 +1,8 @@
 import asyncio
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock
 
-from mirrordash_krisinformation.plugin import URL, KrisinformationModule, when
+from mirrordash_krisinformation.plugin import URL, KrisinformationModule, current, when
 
 # The API's answer, as it looks today (camelCase field names)
 API_DATA = [
@@ -89,3 +89,33 @@ def test_hide_when_empty_still_shows_alerts_and_errors():
 def test_empty_card_is_shown_by_default():
     m = module(([], None))
     assert asyncio.run(m.render()) == "<div>Mock Render</div>"
+
+
+def test_hide_after_drops_alerts_by_their_last_update():
+    now = datetime(2026, 12, 17, 12, 0).astimezone()
+    stamp = lambda **ago: (now - timedelta(**ago)).isoformat()
+    items = [
+        {"identifier": "over", "published": stamp(hours=25), "updated": stamp(hours=24)},
+        {"identifier": "updated", "published": stamp(days=9), "updated": stamp(hours=23)},
+        {"identifier": "pinned", "published": stamp(days=9), "updated": stamp(days=9), "isPinned": True},
+        {"identifier": "only published", "published": stamp(days=2)},
+        {"identifier": "no time", "published": ""},
+    ]
+    kept = lambda days: [item["identifier"] for item in current(items, days, now)]
+    assert kept(0) == [item["identifier"] for item in items]
+    assert kept(1) == ["updated", "pinned", "no time"]
+    assert kept(3) == ["over", "updated", "pinned", "only published", "no time"]
+    assert current(None, 1, now) == []
+
+
+def test_an_old_alert_gives_its_place_to_a_newer_one_and_hides_the_card_when_it_was_the_last():
+    old = {"headline": "old", "published": "2020-01-01T12:00:00+01:00"}
+    m = module(([old, {"headline": "pinned", "published": "2020-01-01T12:00:00+01:00", "isPinned": True}], None),
+               hide_after_days=1, max_items=1)
+    asyncio.run(m.render())
+    assert [a["headline"] for a in m.render_template.call_args.kwargs["alerts"]] == ["pinned"]
+    m = module(([old], None), hide_after_days=1, hide_when_empty=True)
+    assert asyncio.run(m.render()) == ""
+    m = module((None, "offline"), hide_after_days=1, hide_when_empty=True)
+    asyncio.run(m.render())  # a failed fetch still shows
+    assert m.render_template.call_args.kwargs["error"] == "Error loading crisis alerts"

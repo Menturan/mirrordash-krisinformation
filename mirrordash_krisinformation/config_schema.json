@@ -78,6 +78,14 @@
       "title": "Hide when no alerts",
       "description": "Show the card only while there is an active alert."
     },
+    "hide_after_days": {
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "title": "Hide after (days)",
+      "description": "Counted from its last update; 0 never hides an alert.",
+      "help": "Krisinformation can list an alert for days after it is over. An alert that is updated starts over, and one Krisinformation has pinned always stays."
+    },
     "interval": {
       "type": "integer",
       "default": 300,

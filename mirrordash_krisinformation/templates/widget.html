@@ -1,4 +1,4 @@
-<div class="krisinfo-container">
+<div class="krisinfo-container krisinfo--{{ align or 'left' }}">
     {% if show_header %}
     <h2 class="module-header">{{ heading or translations.get("title", "Krisinformation") }}</h2>
     {% endif %}
@@ -101,4 +101,13 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
+
+/* Text alignment (the align setting): left is the default; the flex rows don't follow text-align.
+   The line beside an alert moves to the right with the text, and goes when it is centered */
+.krisinfo--center { text-align: center; }
+.krisinfo--center :is(.krisinfo-badge, .module-message) { justify-content: center; }
+.krisinfo--center .krisinfo-item { border-left: 0; padding-left: 0; }
+.krisinfo--right { text-align: right; }
+.krisinfo--right :is(.krisinfo-badge, .module-message) { justify-content: flex-end; }
+.krisinfo--right .krisinfo-item { border-left: 0; padding-left: 0; border-right: 2px solid var(--color-dimmed-charcoal); padding-right: 12px; }
 </style>
